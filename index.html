@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>efe kaksa</title>
+<meta name="description" content="Beats, TouchDesigner visuals and a web browser, by efe kaksa.">
+<meta property="og:title" content="efe kaksa">
+<meta property="og:description" content="Beats, TouchDesigner visuals and a web browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://efekaksa.me/">
+<meta property="og:image" content="https://efekaksa.me/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#e6e8e9">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/Anybody.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<section id="hello">
+  <h1>efe kaksa</h1>
+  <canvas id="roll" aria-hidden="true"></canvas>
+  <canvas id="trace" aria-hidden="true"></canvas>
+  <div class="dock">
+    <button class="round" id="playname" aria-label="Play the notes" aria-pressed="false"><svg viewBox="0 0 24 24"><path class="p" d="M8 5.2v13.6a.9.9 0 0 0 1.4.8l10.2-6.8a.9.9 0 0 0 0-1.6L9.4 4.4A.9.9 0 0 0 8 5.2z"/><rect class="s" x="6.5" y="6.5" width="11" height="11" rx="2"/></svg></button>
+    <nav class="tray" aria-label="Sections"><a href="#beats">Beats</a><a href="#visuals">Visuals</a><a href="#brow">brow</a><a href="#about">About</a></nav>
+    <button class="round" id="fixname" aria-label="Put my name back" title="Put my name back" hidden><svg viewBox="0 0 24 24"><path class="line" d="M5 5v5h5M5.6 10a7.5 7.5 0 1 1-.9 5"/></svg></button>
+  </div>
+</section>
+
+<section id="beats" aria-label="Beats">
+  <div id="desk"><div id="lanes"><div id="head" hidden></div></div></div>
+</section>
+
+<section id="visuals" aria-label="Visuals">
+  <canvas id="cards" tabindex="0" role="button" aria-label="Show the visual in front in full screen. Arrow keys go through them."></canvas>
+  <canvas id="blobs" aria-hidden="true"></canvas>
+  <div class="dock">
+    <div class="tray" id="picks"></div>
+    <button class="round" id="track" aria-label="Blob tracking" title="Blob tracking" aria-pressed="true"><svg viewBox="0 0 24 24"><path class="line" d="M4 8.5V4h4.500M15.500 4H20v4.500M20 15.500V20h-4.500M8.500 20H4v-4.500"/><circle cx="12" cy="12" r="2.900"/></svg></button>
+  </div>
+  <button class="round" id="close" aria-label="Close" hidden><svg viewBox="0 0 24 24"><path class="line" d="M6 6l12 12M18 6L6 18"/></svg></button>
+</section>
+
+<section id="brow">
+  <div class="text">
+    <h2>brow</h2>
+    <p>A web browser for the Mac.</p>
+    <a class="pill" href="https://usebrow.app" target="_blank" rel="noopener"><img src="img/brow-face.svg" alt="">Get brow</a>
+  </div>
+  <video id="browfilm" src="img/brow.mp4" poster="img/brow.webp" muted loop playsinline preload="none" width="1416" height="864" aria-label="brow’s sidebar changing color as pages change"></video>
+</section>
+
+<section id="about">
+  <div class="main">
+    <article class="card top">
+      <svg class="cover" viewBox="0 0 792 198" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#dce4e7" d="M0 0h792v198H0z"/><path fill="#c3d2d7" d="M545 0h247v198H545z"/><path fill="#a4b3b8" d="M0 0h478a291 291 0 0 1 0 198H0z"/></svg>
+      <svg class="face" viewBox="0 0 160 160" aria-hidden="true"><clipPath id="round"><circle cx="80" cy="80" r="80"/></clipPath><clipPath id="headclip"><circle cx="80" cy="80" r="40"/></clipPath><g clip-path="url(#round)"><path fill="#e6e3de" d="M0 0h160v160H0z"/><circle cx="80" cy="80" r="40" fill="#7c8ea4"/><circle cx="80" cy="179" r="79" fill="#a1b1c8"/><circle cx="80" cy="179" r="79" fill="#5b6678" clip-path="url(#headclip)"/></g></svg>
+      <div class="who">
+        <div>
+          <h2>Emre Efe Kakşa</h2>
+          <p>Senior International Relations student at Bilkent University</p>
+          <p class="dim">Bursa, Türkiye</p>
+        </div>
+        <p class="school"><img class="logo" src="img/logos/bilkent.jpg" alt="" width="48" height="48" loading="lazy">Bilkent University</p>
+      </div>
+      <a class="blue" href="https://www.linkedin.com/in/efekaksa/" target="_blank" rel="noopener">View on LinkedIn <svg viewBox="0 0 16 16" aria-hidden="true"><path class="line" d="M9.500 2.500h4v4M13.500 2.500 7.500 8.500M11.500 9.500v4h-9v-9h4"/></svg></a>
+    </article>
+    <article class="card">
+      <h3>Experience</h3>
+      <div class="job"><img class="logo" src="img/logos/renault.jpg" alt="" width="48" height="48" loading="lazy"><div>
+        <h4>Summer Intern</h4>
+        <p>Renault Group · Internship</p>
+        <p class="dim">Aug 2026 - Sep 2026 · 2 mos</p>
+        <p class="dim">Bursa, Türkiye · On-site</p>
+        <ul><li>First place in the Energy Hunt project</li><li>AI Community project</li><li>Dashboard for following blue-collar training</li></ul>
+        <p class="skills"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="line" d="M4.500 2.500h7l3 4L8 14 1.500 6.500z"/></svg>Project Management, Figma</p>
+      </div></div>
+      <div class="job"><img class="logo" src="img/logos/irs.jpg" alt="" width="48" height="48" loading="lazy"><div>
+        <h4>IRS Bilkent</h4>
+        <p>1 yr 11 mos</p>
+        <p class="dim">Ankara, Türkiye</p>
+        <ol>
+          <li><h4>Head of Communications</h4><p class="dim">Jul 2024 - Jul 2025 · 1 yr 1 mo</p><p class="skills"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="line" d="M4.500 2.500h7l3 4L8 14 1.500 6.500z"/></svg>Public Communications, Media Advisory</p></li>
+          <li><h4>Active Member</h4><p class="dim">Sep 2023 - Jul 2024 · 11 mos</p></li>
+        </ol>
+      </div></div>
+    </article>
+    <article class="card">
+      <h3>Education</h3>
+      <div class="job"><img class="logo" src="img/logos/bilkent.jpg" alt="" width="48" height="48" loading="lazy"><div><h4>Bilkent University</h4><p>Bachelor of Arts, International Relations</p><p class="dim">Sep 2023 – Jun 2027</p></div></div>
+      <div class="job"><img class="logo" src="img/logos/macedonia.jpg" alt="" width="48" height="48" loading="lazy"><div><h4>University of Macedonia</h4><p>Erasmus+ Exchange</p><p class="dim">Sep 2026 – Feb 2027</p></div></div>
+    </article>
+  </div>
+  <aside>
+    <div class="card"><h3>Public profile &amp; URL</h3><a class="dim" href="https://www.linkedin.com/in/efekaksa/" target="_blank" rel="noopener">www.linkedin.com/in/efekaksa</a></div>
+    <nav class="card" aria-label="Also on">
+      <h3>Also on</h3>
+      <a href="https://soundcloud.com/efekaksa" target="_blank" rel="noopener">SoundCloud</a>
+      <a href="https://www.instagram.com/mp3flooda/" target="_blank" rel="noopener">Instagram</a>
+      <a href="https://ig.me/m/efekaksa" target="_blank" rel="noopener">Message me</a>
+    </nav>
+  </aside>
+</section>
+</main>
+
+<aside id="player" aria-label="Player" hidden>
+  <div id="widget"></div>
+  <p id="oops" role="status" hidden></p>
+  <div class="bar">
+    <button id="prev" aria-label="Previous beat"><svg viewBox="0 0 20 20"><path d="M4 4h2.4v12H4zM17 4v12L7.6 10z"/></svg></button>
+    <button id="toggle" aria-label="Play"><svg viewBox="0 0 20 20"><path class="p" d="M5 3v14l12-7z"/><path class="s" d="M4.5 3.5h4v13h-4zM11.5 3.5h4v13h-4z"/></svg></button>
+    <button id="next" aria-label="Next beat"><svg viewBox="0 0 20 20"><path d="M13.6 4H16v12h-2.4zM3 4l9.4 6L3 16z"/></svg></button>
+    <div class="lcd">
+      <canvas id="scope" aria-hidden="true"></canvas>
+      <span id="title"></span><span id="time"></span>
+      <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Position in the beat">
+    </div>
+    <div class="knob" id="knob" role="slider" tabindex="0" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80"><i></i></div>
+    <a id="onsc" target="_blank" rel="noopener">SoundCloud</a>
+  </div>
+</aside>
+
+<noscript><style>#lanes::after{content:"All beats: soundcloud.com/efekaksa"}h1{position:static!important;clip-path:none!important;width:auto!important;height:auto!important}</style></noscript>
+<script type="module" src="main.js"></script>
+</body>
+</html>
