@@ -105,15 +105,21 @@ export function startRoll({ canvas, trace, hello, player }) {
   }
 
   // ---- sound: one soft pluck per note, minor pentatonic from the bottom row up
-  function pluck(r, len, when = 0) {
+  // phones only let sound start from a finger that has just come up, so every such moment wakes it
+  function wake() {
     if (!sound) {
+      try { navigator.audioSession.type = 'playback' } catch {} // iPhone: also with the silent switch on, like any player
       const a = new (window.AudioContext || window.webkitAudioContext)()
       const out = a.createGain(), low = a.createBiquadFilter(), echo = a.createDelay(1), back = a.createGain(), press = a.createDynamicsCompressor()
       out.gain.value = .5; low.type = 'lowpass'; low.frequency.value = 2100; echo.delayTime.value = .321; back.gain.value = .38
       out.connect(low); low.connect(press); low.connect(echo); echo.connect(back); back.connect(echo); back.connect(press); press.connect(a.destination)
-      sound = { a, out }
+      sound = { a, out, soon: 0 }
     }
-    const { a, out } = sound; a.resume()
+    if (sound.a.state !== 'running') { sound.soon = performance.now() + 250; sound.a.resume().catch(() => {}) }
+  }
+  function pluck(r, len, when = 0) {
+    if (!sound || (sound.a.state !== 'running' && performance.now() > sound.soon)) return
+    const { a, out } = sound
     const up = clamp(word.H - 1 - r, -6, 24), f = 110 * 2 ** ((Math.floor(up / 5) * 12 + [0, 3, 5, 7, 10][((up % 5) + 5) % 5]) / 12)
     const t = a.currentTime + when + .005, end = t + .25 + len * .16
     for (const [type, det, v] of [['triangle', 0, .16], ['sawtooth', 7, .035], ['sine', -1200, .1]]) {
@@ -125,7 +131,7 @@ export function startRoll({ canvas, trace, hello, player }) {
   }
   const span = () => { const l = notes.filter(n => n.c + off[0] >= 0 && n.c + off[0] < cols); return l.length ? [Math.min(...l.map(n => n.c)) + off[0], Math.max(...l.map(n => n.c + n.len)) + off[0]] : [off[0], off[0] + word.W] }
   function setPlaying(on) {
-    playing = on; if (on) { born = 999; ph = span()[0] - .6; lastCol = Math.floor(ph); pluck(99, 0) } else sound?.a.suspend()
+    playing = on; if (on) { born = 999; ph = span()[0] - .6; lastCol = Math.floor(ph); wake() } else sound?.a.suspend()
     api.onplay?.(on)
   }
 
@@ -150,22 +156,51 @@ export function startRoll({ canvas, trace, hello, player }) {
     if (player.playing) player.pause()
     born = 999; upload(); api.onedit?.()
   }
+  // a quick drag skips cells between two moves: fill them in
+  function drag(cell) {
+    if (!cell) return
+    const a = last ?? cell, n = Math.max(1, Math.abs(cell[0] - a[0]), Math.abs(cell[1] - a[1]))
+    for (let i = last ? 1 : n; i <= n; i++) touch([Math.round(a[0] + (cell[0] - a[0]) * i / n), Math.round(a[1] + (cell[1] - a[1]) * i / n)])
+    last = cell
+  }
+  let last = null, finger = null, drew = false
   const free = e => !e.target.closest('a,button,.dock')
+  const over = () => { tool = last = finger = null }
   hello.addEventListener('pointermove', e => {
-    if (e.pointerType === 'touch') return
+    if (e.pointerType === 'touch') {
+      if (!finger || e.pointerId !== finger.id) return
+      const dx = e.clientX - finger.x, dy = e.clientY - finger.y
+      // up and down scrolls the page; the browser takes that over by itself
+      if (!finger.on && (Math.abs(dx) < 7 || Math.abs(dx) < Math.abs(dy))) return
+      if (!finger.on) { finger.on = true; drag(toCell(finger.x, finger.y)) }
+      drag(toCell(e.clientX, e.clientY)); return
+    }
     aim = [e.clientX / vw - .5, e.clientY / vh - .5]
     const cell = toCell(e.clientX, e.clientY), on = free(e) ? cell : null
     hover = on ? [on[0] + off[0], on[1] + off[1]] : [-99, -99]; hello.style.cursor = on && noteAt(on) >= 0 ? 'pointer' : 'crosshair'
-    if (tool && e.buttons) touch(on)
+    if (tool && e.buttons) drag(on)
   })
-  hello.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch' && e.button === 0 && free(e)) { tool = null; touch(toCell(e.clientX, e.clientY)) } })
-  hello.addEventListener('click', e => { if (e.pointerType === 'touch' && free(e)) { tool = null; touch(toCell(e.clientX, e.clientY)); tool = null; ptr = [-9999, -9999] } })
+  hello.addEventListener('pointerdown', e => {
+    if (e.button || !free(e) || !e.isPrimary) return
+    over()
+    if (e.pointerType === 'touch') finger = { id: e.pointerId, x: e.clientX, y: e.clientY, on: false }
+    else { wake(); drag(toCell(e.clientX, e.clientY)) }
+  })
+  hello.addEventListener('pointerup', e => {
+    if (!finger || e.pointerId !== finger.id) return
+    const tap = !finger.on && Math.hypot(e.clientX - finger.x, e.clientY - finger.y) < 12
+    if (tap || finger.on) { drew = true; wake() } // never for a mere scroll: that would stop somebody's music
+    if (tap) drag(toCell(finger.x, finger.y))
+    over(); ptr = [-9999, -9999]
+  })
+  hello.addEventListener('touchend', () => { if (drew) wake(); drew = false }, { passive: true })
   hello.addEventListener('pointerleave', () => { hover = [-99, -99]; ptr = [-9999, -9999]; aim = [0, 0] })
-  addEventListener('pointerup', () => { tool = null })
+  addEventListener('pointerup', over); addEventListener('pointercancel', () => { over(); ptr = [-9999, -9999] })
 
-  let was = performance.now()
+  let was = performance.now(), resting = false
   function frame(now) {
     const dt = Math.min(.05, (now - was) / 1000); was = now
+    if (resting && !playing) return
     if ((document.hidden && drawn) || scrollY >= vh - 1) { if (playing) setPlaying(false); return }
     drawn = true
     const quiet = calm.matches
@@ -220,6 +255,7 @@ export function startRoll({ canvas, trace, hello, player }) {
 
   const api = {
     measure, frame, toggle() { setPlaying(!playing) }, stop() { if (playing) setPlaying(false) },
+    rest(on) { resting = on },
     restore() { notes = home.map(n => ({ ...n })); upload() },
   }
   return api

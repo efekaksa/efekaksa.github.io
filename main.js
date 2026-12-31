@@ -1,6 +1,7 @@
 import { player, layLanes, tick } from './player.js'
 import { startRoll } from './roll.js'
 import { startCarousel } from './carousel.js'
+import { startStory } from './story.js'
 import { calm } from './gl.js'
 const $ = id => document.getElementById(id)
 
@@ -25,6 +26,8 @@ if (roll) {
   player.onstart = () => roll.stop()
 }
 
+const story = startStory({ button: $('photos'), onopen: () => roll?.rest(true), onclose: () => roll?.rest(false) })
+
 // brow's section wears the color of brow's sidebar in the film
 const film = $('browfilm'), dab = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); dab.canvas.width = dab.canvas.height = 1
 new IntersectionObserver(([e]) => { e.isIntersecting && !calm.matches ? film.play().catch(() => {}) : film.pause() }, { threshold: .15 }).observe(film)
@@ -36,5 +39,5 @@ setInterval(() => {
   $('brow').style.setProperty('--wear', `rgb(${r},${g},${b})`); $('brow').style.setProperty('--ink', dark ? '#f8f7f4' : '#17191c')
 }, 90)
 
-function loop(t) { tick(); roll?.frame(t); cards?.frame(t); requestAnimationFrame(loop) }
+function loop(t) { tick(); roll?.frame(t); if (!story.open) cards?.frame(t); requestAnimationFrame(loop) }
 requestAnimationFrame(loop)
